@@ -1,5 +1,5 @@
 export const contactDetails = {
-  eyebrow: '// Contact Gateway',
+  eyebrow: 'Contact',
   title: 'Let’s build something remarkable.',
   intro:
     'From early strategy to polished launch, our team helps founders and teams turn ideas into calm, high-performing digital experiences.',

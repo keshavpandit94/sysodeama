@@ -1,133 +1,99 @@
-import { useState, useRef } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { projectsData } from '../data/projectsData';
-import { nameOfCompany } from '../data/homeData';
 
-// Individual 3D Interactive Card Component
-function PortfolioCard({ project }) {
-  const cardRef = useRef(null);
-
-  // Structural normalized cursor variables
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  // Transform coordinates into crisp multi-axis physical angular ranges
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [12, -12]), { stiffness: 280, damping: 22 });
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-12, 12]), { stiffness: 280, damping: 22 });
-
-  // Floating inner layer depth metrics (Parallax layer)
-  const layerX = useSpring(useTransform(x, [-0.5, 0.5], [-8, 8]), { stiffness: 280, damping: 22 });
-  const layerY = useSpring(useTransform(y, [-0.5, 0.5], [-8, 8]), { stiffness: 280, damping: 22 });
-
-  const handleMouseMove = (e) => {
-    // Production Guard: Halt transformations on mobile/touch interfaces
-    if (!cardRef.current || window.matchMedia('(hover: none)').matches) return;
-
-    const rect = cardRef.current.getBoundingClientRect();
-    const mouseX = (e.clientX - rect.left) / rect.width - 0.5;
-    const mouseY = (e.clientY - rect.top) / rect.height - 0.5;
-
-    x.set(mouseX);
-    y.set(mouseY);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
+// ─── Portfolio Card — clean image-first with info panel ───
+function PortfolioCard({ project, index }) {
   return (
     <motion.div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
       layout
-      initial={{ opacity: 0, scale: 0.95, y: 20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95, filter: "blur(8px)" }}
-      whileHover={{ y: window.matchMedia('(hover: none)').matches ? 0 : -10, scale: 1.01, boxShadow: '0 24px 60px rgba(2, 6, 23, 0.35)' }}
-      whileTap={{ scale: 0.98 }}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-      }}
-      className="group relative bg-zinc-950/40 rounded-[2.5rem] border border-white/5 flex flex-col justify-between overflow-hidden backdrop-blur-xl shadow-2xl transition-all duration-300 hover:border-white/15 perspective-1000 cursor-default"
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.5, delay: index * 0.06 }}
+      className="group relative bg-zinc-950 rounded-2xl border border-white/6 overflow-hidden hover:border-white/12 transition-all duration-400 flex flex-col"
     >
-      <div>
-        {/* Visual Canvas Panel Link Wrapper */}
-        <a 
-          href={project.demo} 
-          target="_blank" 
-          rel="noreferrer" 
-          className="block relative aspect-[4/5] w-full overflow-hidden select-none"
-          title="Open Live Instance"
-          style={{ transformStyle: "preserve-3d" }}
-        >
-          {/* Base Color Mask Layer */}
-          <div className={`absolute inset-0 bg-gradient-to-br ${project.gradient} transition-transform duration-700 ease-out group-hover:scale-105 opacity-80`} />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff02_1px,transparent_1px),linear-gradient(to_bottom,#ffffff02_1px,transparent_1px)] bg-[size:24px_24px]" />
-
-          {/* Sub-Element Parallax Extrusion */}
-          <motion.div 
-            style={{ 
-              x: layerX, 
-              y: layerY,
-              transformZ: 50, // Lifts the badge mask above the background layout plane
-            }}
-            className="absolute inset-8 border border-white/10 rounded-[1.5rem] backdrop-blur-[2px] bg-black/10 flex flex-col items-center justify-center p-6 shadow-2xl"
+      {/* Image zone */}
+      <div className={`relative aspect-[16/10] overflow-hidden bg-gradient-to-br ${project.gradient}`}>
+        {/* Grid overlay */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff02_1px,transparent_1px),linear-gradient(to_bottom,#ffffff02_1px,transparent_1px)] bg-[size:24px_24px]" />
+        {/* Hover overlay */}
+        <div className="absolute inset-0 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <Link
+            to={`/portfolio/${project.slug}`}
+            className="px-5 py-2.5 bg-white text-black text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-blue-50 transition-colors"
+            onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-8 h-[1px] bg-blue-500 mb-4 shadow-[0_0_8px_#3b82f6]" />
-            <span className="text-[8px] font-mono tracking-[0.4em] text-zinc-500 mb-1.5 uppercase">System_ID</span>
-            <span className="text-xs font-mono text-zinc-300 tracking-tight font-bold">{project.uid}</span>
-            <span className="text-[8px] font-mono tracking-widest text-blue-400 mt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">// CLICK_TO_LAUNCH</span>
-          </motion.div>
+            Details
+          </Link>
+          {project.demo && (
+            <a
+              href={project.demo}
+              target="_blank"
+              rel="noreferrer"
+              className="px-5 py-2.5 bg-blue-600 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-blue-500 transition-colors flex items-center gap-1.5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Live
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          )}
+        </div>
 
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-black/70 backdrop-blur-xl border border-white/5 rounded-full text-[9px] font-bold uppercase tracking-widest text-blue-400">
-            {project.category}
-          </div>
-        </a>
-
-        {/* Informational Layer Details */}
-        <div className="p-8 space-y-5">
-          <h3 className="text-2xl font-extrabold tracking-tight uppercase text-white group-hover:text-blue-500 transition-colors duration-300">
-            {project.title}
-          </h3>
-          
-          <div className="grid grid-cols-2 gap-4 py-3.5 border-y border-white/5">
-            {Object.entries(project.stats || {}).map(([key, val]) => (
-              <div key={key}>
-                <p className="text-[8px] font-black uppercase tracking-widest text-zinc-600 mb-0.5">{key}</p>
-                <p className="text-xs font-mono text-zinc-400 font-semibold">{val}</p>
-              </div>
-            ))}
-          </div>
-
-          <p className="text-zinc-400 leading-relaxed text-sm font-normal">
-            {project.description}
-          </p>
+        {/* Category pill */}
+        <div className="absolute top-4 left-4 px-3 py-1 bg-black/50 backdrop-blur-md border border-white/10 rounded-lg text-[10px] font-semibold uppercase tracking-widest text-zinc-300">
+          {project.category}
+        </div>
+        {/* Year */}
+        <div className="absolute top-4 right-4 px-3 py-1 bg-black/50 backdrop-blur-md border border-white/10 rounded-lg text-[10px] font-semibold text-zinc-400">
+          {project.year}
         </div>
       </div>
 
-      {/* Tech Tags Footer Container */}
-      <div className="p-8 pt-0 space-y-5">
-        <div className="flex flex-wrap gap-1">
-          {project.tech.map((t, i) => (
-            <span key={i} className="px-2.5 py-1 bg-white/[0.03] border border-white/5 text-[9px] font-mono font-medium uppercase tracking-wider rounded-md text-zinc-400">
+      {/* Info panel */}
+      <div className="p-5 sm:p-6 flex flex-col flex-1 gap-3">
+        <div>
+          <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-blue-400 transition-colors tracking-tight">
+            {project.title}
+          </h3>
+          <p className="text-sm text-zinc-500 leading-relaxed mt-1.5 line-clamp-2">
+            {project.description}
+          </p>
+        </div>
+
+        {/* Tech stack */}
+        <div className="flex flex-wrap gap-1.5 mt-auto pt-2">
+          {project.tech.slice(0, 4).map((t, i) => (
+            <span key={i} className="px-2.5 py-1 bg-white/[0.03] border border-white/6 text-[10px] font-semibold uppercase tracking-wider rounded-lg text-zinc-500">
               {t}
             </span>
           ))}
+          {project.tech.length > 4 && (
+            <span className="px-2.5 py-1 bg-white/[0.03] border border-white/6 text-[10px] font-semibold rounded-lg text-zinc-600">
+              +{project.tech.length - 4}
+            </span>
+          )}
         </div>
 
-        <div className="flex gap-4 pt-1">
-          {project.github && (
-            <a href={project.github} target="_blank" rel="noreferrer" className="text-[10px] font-mono tracking-wider text-zinc-500 hover:text-white transition-colors">
-              // SOURCE_CODE
-            </a>
-          )}
+        {/* Actions */}
+        <div className="flex gap-2.5 pt-1 border-t border-white/5">
+          <Link
+            to={`/portfolio/${project.slug}`}
+            className="flex-1 py-2.5 text-center text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.07] border border-white/6 hover:border-white/12 rounded-xl transition-all duration-300"
+          >
+            Case Study
+          </Link>
           {project.demo && (
-            <a href={project.demo} target="_blank" rel="noreferrer" className="text-[10px] font-mono tracking-wider text-blue-500 hover:text-blue-400 transition-colors">
-              // LIVE_INST
+            <a
+              href={project.demo}
+              target="_blank"
+              rel="noreferrer"
+              className="flex-1 py-2.5 text-center text-xs font-bold uppercase tracking-widest text-white bg-blue-600 hover:bg-blue-500 rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5"
+            >
+              View Live
             </a>
           )}
         </div>
@@ -138,72 +104,61 @@ function PortfolioCard({ project }) {
 
 export default function Portfolio() {
   const [filter, setFilter] = useState('All');
-  const containerRef = useRef(null);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"]
-  });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-
-  const fadeInUp = {
-    hidden: { opacity: 0, y: 30, filter: "blur(8px)" },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
-      filter: "blur(0px)",
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } 
-    }
-  };
-
   const categories = ['All', 'Web Ecosystems', 'Native Mobile', 'Backend Architecture'];
-
-  const filteredProjects = filter === 'All' 
-    ? projectsData 
-    : projectsData.filter(p => p.category === filter);
+  const filteredProjects = filter === 'All' ? projectsData : projectsData.filter(p => p.category === filter);
 
   return (
-    <div ref={containerRef} className="w-full bg-[#020202] text-white min-h-screen selection:bg-blue-500/30 overflow-x-hidden antialiased relative">
-      
-      {/* 1. HERO SECTION */}
-      <section className="relative pt-36 sm:pt-48 pb-20 sm:pb-32 px-3 sm:px-4 overflow-hidden flex items-center justify-center">
-        <motion.div style={{ y }} className="absolute inset-0 z-0 pointer-events-none select-none">
-          <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-blue-600/10 rounded-full blur-[140px]" />
-          <div className="absolute bottom-0 right-[-10%] w-[40vw] h-[40vw] bg-purple-600/10 rounded-full blur-[140px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff02_1px,transparent_1px),linear-gradient(to_bottom,#ffffff02_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_60%,transparent_100%)]" />
-        </motion.div>
+    <div className="w-full bg-[#020202] text-white min-h-screen selection:bg-blue-500/25 overflow-x-hidden antialiased">
 
-        <motion.div 
-          className="max-w-6xl mx-auto text-center relative z-10 px-2"
-          initial="hidden" animate="visible"
-          variants={{ visible: { transition: { staggerChildren: 0.12 } } }}
+      {/* ── HERO ── */}
+      <section className="relative pt-24 sm:pt-32 pb-14 sm:pb-20 px-4 sm:px-6 overflow-hidden">
+        <div className="absolute inset-0 z-0 pointer-events-none select-none">
+          <div className="absolute top-[-5%] left-[-10%] w-[55vw] h-[55vw] bg-blue-600/8 rounded-full blur-[140px]" />
+          <div className="absolute bottom-0 right-[-10%] w-[40vw] h-[40vw] bg-indigo-600/6 rounded-full blur-[140px]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff01_1px,transparent_1px),linear-gradient(to_bottom,#ffffff01_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_60%,transparent_100%)]" />
+        </div>
+
+        <motion.div
+          className="max-w-4xl mx-auto text-center relative z-10"
+          initial="hidden"
+          animate="visible"
+          variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
         >
-          <motion.div variants={fadeInUp} className="mb-6">
-            <span className="px-4 py-1.5 rounded-full border border-white/10 bg-zinc-900/40 backdrop-blur-xl text-[10px] font-bold uppercase tracking-widest text-blue-500 font-mono">
-              // The_Deployment_Log_2026
+          <motion.p
+            variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
+            className="text-xs font-semibold uppercase tracking-widest text-blue-500 mb-4"
+          >
+            Our Work
+          </motion.p>
+          <motion.h1
+            variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7 } } }}
+            className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-5 tracking-tight uppercase leading-[0.95]"
+          >
+            Built with <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-500">
+              Precision.
             </span>
-          </motion.div>
-          <motion.h1 variants={fadeInUp} className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold mb-6 sm:mb-8 tracking-tight uppercase leading-[0.95] sm:leading-[1.05]">
-            Visual <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-neutral-200 to-neutral-700">Craft.</span>
           </motion.h1>
-          <motion.p variants={fadeInUp} className="text-sm sm:text-base lg:text-lg text-zinc-400 max-w-xl mx-auto font-normal leading-relaxed">
-            A curated record of launch-ready systems shaped with thoughtful product flows, modern engineering, and measurable impact.
+          <motion.p
+            variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
+            className="text-base sm:text-lg text-zinc-400 max-w-lg mx-auto leading-relaxed"
+          >
+            A curated collection of AI-powered and software products we've designed, engineered, and shipped.
           </motion.p>
         </motion.div>
       </section>
 
-      {/* 2. CATEGORY SELECTION FILTERS */}
-      <section className="py-4 sm:py-6 px-3 sm:px-4 max-w-7xl mx-auto relative z-20">
-        <div className="flex flex-wrap justify-center gap-2 mb-10 sm:mb-16">
+      {/* ── FILTERS ── */}
+      <section className="pb-16 sm:pb-24 px-4 sm:px-6 max-w-7xl mx-auto relative z-10">
+        <div className="flex flex-wrap justify-center gap-2 mb-10">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setFilter(cat)}
-              className={`px-5 py-2.5 rounded-xl text-[10px] font-bold tracking-widest uppercase transition-all duration-300 border backdrop-blur-md active:scale-95
-                ${filter === cat 
-                  ? 'bg-white text-black border-white shadow-xl' 
-                  : 'bg-zinc-900/30 text-zinc-400 border-white/5 hover:border-white/20 hover:text-white'
+              className={`px-4 py-2 rounded-xl text-xs font-bold tracking-widest uppercase transition-all duration-300 border
+                ${filter === cat
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-[0_4px_20px_rgba(37,99,235,0.3)]'
+                  : 'bg-white/[0.03] text-zinc-500 border-white/6 hover:border-white/12 hover:text-white'
                 }`}
             >
               {cat}
@@ -211,28 +166,28 @@ export default function Portfolio() {
           ))}
         </div>
 
-        {/* 3. 3D CARD PLATFORM INDEX GRID */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        {/* Grid */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <PortfolioCard key={project.id} project={project} />
+            {filteredProjects.map((project, i) => (
+              <PortfolioCard key={project.id} project={project} index={i} />
             ))}
           </AnimatePresence>
         </motion.div>
       </section>
 
-      {/* 4. PERFORMANCE FOOTER INDEX */}
-      <section className="py-16 sm:py-24 px-3 sm:px-4 max-w-7xl mx-auto">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 text-center border-t border-white/5 pt-12 sm:pt-16">
+      {/* ── STATS ── */}
+      <section className="py-12 sm:py-16 px-4 sm:px-6 max-w-7xl mx-auto">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 border-t border-white/5 pt-12 text-center">
           {[
-            { stat: "99.9%", label: "Deployment Success" },
-            { stat: "0ms", label: "Logic Latency" },
-            { stat: "50+", label: "Ecosystems Shipped" },
-            { stat: "24/7", label: "Runtime Support" }
+            { stat: '4+', label: 'Products Shipped' },
+            { stat: '100%', label: 'Client Satisfaction' },
+            { stat: '3', label: 'Industry Verticals' },
+            { stat: '24h', label: 'Response Time' }
           ].map((item, i) => (
             <div key={i}>
-              <div className="text-2xl sm:text-3xl font-black tracking-tight text-white mb-1 uppercase font-mono">{item.stat}</div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 font-mono">{item.label}</div>
+              <div className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-1.5">{item.stat}</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-600">{item.label}</div>
             </div>
           ))}
         </div>
