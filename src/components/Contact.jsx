@@ -58,7 +58,7 @@ export default function Contact({ selectedPlan }) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSending, setIsSending] = useState(false);
 
-  const api = import.meta.env.VITE_API_URL || 'https://sysodeama-backend.onrender.com';
+  const api = import.meta.env.VITE_API_URL;
 
   useEffect(() => {
     setFormData((prev) => ({
