@@ -59,7 +59,7 @@ export default function Contact({ selectedPlan }) {
   const [submitState, setSubmitState] = useState('idle'); // idle | sending | success | error
   const [errorMessage, setErrorMessage] = useState('');
 
-  const api = import.meta.env.VITE_API_URL || 'https://sysodeama-backend.onrender.com';
+  const api = import.meta.env.VITE_API_URL;
 
   useEffect(() => {
     const wakeServer = async () => {
